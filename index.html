@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10243c">
+<title>PowerConfig — mobile</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <header>
+    <h1>PowerConfig</h1>
+    <p>Build your order. Every option is on one page — scroll and change anything, any time.</p>
+  </header>
+
+  <!-- Every section, in the desktop's order, one continuous column. There are no
+       next/back steps: a participant can revisit any choice without losing their
+       place, which is the one thing a wizard cannot do. -->
+  <div id="sections"></div>
+
+<!-- The receipt. On a phone it is pinned to the bottom and only the topping list
+     inside it scrolls; widened, it becomes the right-hand rail, which is the
+     shape the desktop application has. -->
+<div id="bar">
+  <div>
+    <!-- At full width, Payment and Loyalty belong in this rail, as they are in
+         the desktop application. Below that width they sit in the normal flow. -->
+    <div id="railSections"></div>
+    <div id="receipt"></div>
+    <button id="place" type="button" disabled>PLACE ORDER</button>
+    <div id="blocking"></div>
+    <div id="secondary">
+      <button id="reset" type="button">Reset order</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#app -->
+
+<div id="done">
+  <div>
+    <h3>Order placed</h3>
+    <p>This is the prototype — nothing is sent anywhere and no card is charged.</p>
+    <button id="doneClose" type="button">Close</button>
+  </div>
+</div>
+
+<script src="schema.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

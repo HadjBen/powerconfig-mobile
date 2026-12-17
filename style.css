@@ -1,0 +1,639 @@
+/* ===========================================================================
+   PowerConfig — mobile. Same palette as the desktop stylesheet, so the two
+   builds read as one product rather than one product and a sketch of it.
+   =========================================================================== */
+
+:root {
+  --accent:        #FF5722;
+  --accent-dark:   #e64a19;
+  --accent-wash:   #fff2ec;
+  --label:         #10243c;
+  --ink:           #2b3542;
+  --muted:         #5a6472;
+  --faint:         #8a929c;
+  --line:          #dcdcdc;
+  --line-soft:     #eef1f5;
+  --good:          #1e7d34;
+  --bad:           #b03a2e;
+  --panel:         #ffffff;
+  --page:          #f4f6f8;
+  --disabled:      #a7b0ba;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+  /* A phone is the target, but this will be opened on a desktop browser while
+     the video is recorded, so the column is capped rather than stretched. */
+}
+
+/* ---- the phone frame --------------------------------------------------
+   The submission build is the phone app, not the desktop one: it is always
+   drawn as a handset in the middle of the window. The desktop-width rules in
+   this file are neutralised to 99999px, so only the phone layout can apply.
+   #app already carries the same 430px cap and #bar > div is centred at 430px
+   too, so the pinned receipt lines up with this frame. */
+html { background: var(--line-soft); }
+body {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.10);
+  background: var(--panel);
+}
+
+/* ---- the phone column ------------------------------------------------ */
+#app {
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--page);
+  min-height: 100vh;
+  padding-bottom: 132px;      /* room for the pinned total bar */
+  position: relative;
+}
+
+/* ---- the header ------------------------------------------------------- */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--label);
+  color: #fff;
+  padding: 12px 14px 11px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+}
+header h1 { margin: 0; font-size: 16px; letter-spacing: .2px; }
+header p  { margin: 3px 0 0; font-size: 11.5px; color: #b9c6d6; }
+
+/* ---- a section: the desktop's panel, full width, stacked ------------- */
+section {
+  background: var(--panel);
+  margin: 10px 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+section > h2 {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 12px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--label);
+  background: #f7f9fb;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.control { padding: 10px 12px; border-top: 1px solid var(--line-soft); }
+.control:first-of-type { border-top: 0; }
+
+.control > .label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label);
+  margin-bottom: 6px;
+}
+.control > .label .req { color: var(--accent); }
+
+/* ---- choices --------------------------------------------------------- */
+.choices { display: flex; flex-direction: column; gap: 1px; }
+.choices.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; }
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 6px;           /* a touch target, not a mouse target */
+  min-height: 44px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.choice:active, .choice.hot { background: var(--accent-wash); }
+
+/* One chosen-state for both shapes, as on the desktop: the accent fill with a
+   white tick drawn into it. */
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+
+.box {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #b6bfc9;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+.box.radio { border-radius: 50%; }
+.box.tick  { border-radius: 4px; }
+
+.box svg { width: 13px; height: 13px; opacity: 0; }
+
+.choice input:checked + .box {
+  background: var(--accent);
+  border-color: var(--accent-dark);
+}
+.choice input:checked + .box svg { opacity: 1; }
+
+.choice input:disabled + .box { background: var(--line-soft); border-color: #d3d9e0; }
+.choice.off { color: var(--disabled); }
+.choice.off .price { color: var(--disabled); }
+
+.choice .text { flex: 1 1 auto; }
+.choice .price { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.choice .price.inc { color: var(--good); }
+
+/* the quantity stepper on a multi-select row */
+.qty { display: flex; align-items: center; gap: 4px; }
+.qty button {
+  width: 30px; height: 30px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 6px;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--label);
+}
+.qty button:disabled { color: #d3d9e0; }
+.qty span { min-width: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---- a slider -------------------------------------------------------- */
+input[type=range] {
+  width: 100%;
+  height: 34px;
+  accent-color: var(--accent);
+  background: transparent;
+}
+.slidrow { display: flex; align-items: center; gap: 10px; }
+.slidrow output {
+  min-width: 54px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- text fields ----------------------------------------------------- */
+input[type=text], input[type=email], input[type=tel], select {
+  width: 100%;
+  padding: 11px 12px;
+  font-size: 16px;             /* 16px keeps iOS from zooming on focus */
+  font-family: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 7px;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+input.bad { border-color: var(--bad); background: #fff7f6; }
+input:disabled, select:disabled { background: var(--line-soft); color: var(--disabled); }
+
+.hint { margin-top: 5px; font-size: 12px; color: var(--muted); }
+.hint.err { color: var(--bad); font-weight: 600; }
+
+/* the address suggestions, as a list under the field rather than a dropdown */
+#suggest {
+  list-style: none; margin: 6px 0 0; padding: 0;
+  border: 1px solid var(--line); border-radius: 7px; overflow: hidden;
+  background: #fff;
+}
+#suggest:empty { display: none; }
+#suggest li { padding: 11px 12px; font-size: 13.5px; border-top: 1px solid var(--line-soft); }
+#suggest li:first-child { border-top: 0; }
+#suggest li:active { background: var(--accent-wash); }
+
+/* ---- the receipt ----------------------------------------------------- */
+#bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+#bar > div {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 430px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, .07);
+  padding: 9px 12px 12px;
+}
+
+#receipt { font-size: 13px; }
+#receipt .row { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; }
+#receipt .row .k { color: var(--muted); }
+#receipt .row .v { font-variant-numeric: tabular-nums; }
+#receipt .row.big { font-size: 16px; font-weight: 700; color: var(--label); }
+#receipt hr { border: 0; border-top: 1px solid var(--line); margin: 5px 0; }
+
+#toppicks {
+  max-height: 86px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 4px 0 2px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  padding: 3px 0;
+}
+#toppicks .row { font-size: 12.5px; }
+#toppicks .inc { color: var(--good); }
+
+#toggle {
+  position: absolute; right: 12px; top: 8px;
+  border: 0; background: transparent; color: var(--accent);
+  font-size: 12px; font-weight: 600;
+}
+
+#place {
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+}
+#place:disabled { background: #ccd3da; color: #fff; }
+
+#blocking {
+  margin-top: 6px;
+  font-size: 12px;
+  text-align: center;
+}
+#blocking.ok  { color: var(--good); }
+#blocking.err { color: var(--bad); }
+
+/* the total flashes when it moves -- slower than the desktop's, because a
+   2-minute video cannot show a 320ms flicker */
+#receipt .row.big .v { transition: color .45s ease, transform .45s ease; }
+#receipt .row.big.bump .v { color: var(--accent-dark); transform: scale(1.18); }
+
+/* ---- the "placed" sheet --------------------------------------------- */
+#done {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(16, 36, 60, .55);
+  display: none; place-items: center; padding: 24px;
+}
+#done.on { display: grid; }
+#done > div {
+  background: #fff; border-radius: 12px; padding: 22px;
+  max-width: 340px; text-align: center;
+}
+#done h3 { margin: 0 0 6px; color: var(--label); }
+#done p  { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+#done button {
+  width: 100%; padding: 12px; border: 0; border-radius: 8px;
+  background: var(--accent); color: #fff; font-size: 14px; font-weight: 600;
+}
+
+/* ===========================================================================
+   The rotary dial.
+   The desktop's dials are turned with the mouse wheel, which does not exist on
+   a phone. The same control is here as a dial you drag around -- it keeps the
+   round shape and the sense of "turn it up", which a slider does not, and it is
+   the one control where the shape carries meaning.
+   =========================================================================== */
+/* the dial centred, with what it means underneath it */
+.dialwrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.dialinfo .num { text-align: center; }
+.dialinfo .word { text-align: center; max-width: 230px; }
+
+.dial {
+  width: 116px;
+  height: 116px;
+  flex: 0 0 auto;
+  touch-action: none;          /* a drag turns the dial, it does not scroll */
+  cursor: grab;
+}
+.dial:active { cursor: grabbing; }
+/* The Qt dial: a light grey milled disc, no colour fill. */
+.dial .body  { fill: #f4f6f8; stroke: #c3cbd3; stroke-width: 1.2; }
+.dial .knurl line { stroke: #c3cbd3; stroke-width: .9; }
+.dial .dot   { fill: #4d5763; }
+
+.dial.off .body { fill: #f1f3f6; stroke: #dde2e8; }
+.dial.off .knurl line { stroke: #dde2e8; }
+.dial.off .dot  { fill: #c8cfd6; }
+
+.dialinfo { flex: 1 1 auto; min-width: 0; }
+.dialinfo .num {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.dialinfo .word { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.dialinfo .word .add { color: var(--accent-dark); font-weight: 600; }
+
+/* the words a banded slider is in, and what that band costs */
+.bandword { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.bandword .add { color: var(--accent-dark); font-weight: 600; }
+
+/* ---- the secondary actions ------------------------------------------- */
+#secondary {
+  display: flex;
+  gap: 8px;
+  margin-top: 7px;
+}
+#secondary button {
+  flex: 1;
+  padding: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+#secondary button:active { background: var(--line-soft); }
+
+/* ===========================================================================
+   The centred receipt handle.
+   It used to be pinned to the right edge, which reads as a settings link rather
+   than as "the total goes here". It now sits between the word TOTAL and the
+   number, where the eye already is, with an arrow saying which way it moves.
+   =========================================================================== */
+.totalrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 0;
+}
+.totalrow .tl {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--label);
+  letter-spacing: .3px;
+}
+#toggle {
+  /* NOT absolute. An earlier rule pinned it to the right edge of the bar, which
+     put it outside the receipt entirely once it moved inside the total row. */
+  position: static;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--accent-dark);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 5px 9px;
+  border-radius: 999px;
+  line-height: 1;
+}
+#toggle:active { background: var(--accent-wash); }
+#toggle .arrow {
+  display: inline-block;
+  transition: transform .25s ease;
+  font-size: 11px;
+}
+#toggle.open .arrow { transform: rotate(180deg); }
+.totalrow .tv {
+  margin-left: auto;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+.totalrow.bump .tv { color: var(--accent-dark); transform: scale(1.18); }
+.totalrow .tv { transition: color .45s ease, transform .45s ease; }
+
+/* room after the last section, so the pinned bar never sits on top of it */
+#app { padding-bottom: 176px; }
+#sections::after { content: ""; display: block; height: 26px; }
+
+/* ===========================================================================
+   One row, several columns. The desktop puts these side by side; stacked they
+   were costing a screen each.
+   =========================================================================== */
+.choices.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; }
+.choices.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px 6px; }
+.choices.row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px 4px; }
+.choices.row3 .choice, .choices.row4 .choice { font-size: 12.5px; padding: 8px 3px; gap: 6px; }
+.choices.row3 .choice .price, .choices.row4 .choice .price { font-size: 11px; }
+
+/* ===========================================================================
+   The wheel. A padlock-style picker: one value visible, drag up and down to turn
+   it. For a five-point scale it is a better fit than a slider -- a slider asks
+   you to hit a position on a line, a wheel asks you to turn to a value.
+   =========================================================================== */
+.wheelcol { text-align: center; }
+.wheelcol .wname { font-size: 12px; font-weight: 600; color: var(--label); margin-bottom: 4px; }
+.wheel {
+  position: relative;
+  width: 100%;
+  height: 96px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  touch-action: none;
+  overflow: hidden;
+  cursor: grab;
+}
+.wheel:active { cursor: grabbing; }
+.wheel .val {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+.wheel .near {
+  position: absolute; left: 0; right: 0;
+  text-align: center;
+  font-size: 12px;
+  color: #c8d0d8;
+  pointer-events: none;
+}
+.wheel .near.up { top: 5px; }
+.wheel .near.down { bottom: 5px; }
+.wheel.off .val { color: var(--disabled); }
+.wheelcol .wmean {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+  min-height: 28px;
+  line-height: 1.3;
+}
+.wheelcol .wmean .add { color: var(--accent-dark); font-weight: 600; }
+
+/* a slider's converted amount, under the track */
+.converted { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.converted b { color: var(--label); font-variant-numeric: tabular-nums; }
+
+/* three controls on one line, each a wheel */
+.inlinegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.inlinecell { padding: 0; border-top: 0; }
+.inlinecell > .label { display: none; }   /* each wheel carries its own name */
+
+/* "Make it a combo" and what it includes, on ONE line. It was wrapping after
+   "Small fries + a" and then continuing "drink + a dip", which made a single
+   choice read as two. */
+.choice.wide .text { white-space: nowrap; font-size: 12.5px; overflow: hidden;
+                     text-overflow: ellipsis; }
+#ctl-comboEnabled .choice { gap: 7px; }
+#ctl-comboEnabled .choice .price { white-space: nowrap; }
+
+/* The grabber at the head of the open receipt: a pill you can tap, and pull
+   down. It is the affordance a hand reaches for on a sheet that came up. */
+.grabber {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 0 7px;
+  margin: -2px 0 4px;
+  cursor: grab;
+  touch-action: none;
+  border-bottom: 1px solid var(--line-soft);
+}
+.grabber:active { cursor: grabbing; }
+.grabber .bar {
+  width: 42px;
+  height: 4px;
+  border-radius: 2px;
+  background: #c8cfd6;
+}
+.grabber .lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+
+/* labels that were wrapping onto a second line */
+/* the real key is deliveryExtras -- the selector named a control that does not exist */
+#ctl-deliveryExtras .choice .text,
+#ctl-rewards .choice .text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ctl-deliveryExtras .choice, #ctl-rewards .choice { gap: 7px; }
+
+/* ===========================================================================
+   Widened, this stops being a phone page.
+
+   The sections are already separate blocks, so letting them flow into columns as
+   the window grows costs nothing but a grid: one column on a handset, two on a
+   tablet, and at full width four columns beside a right-hand rail — which is the
+   shape the desktop application has. Nothing is reordered; the sections stay in
+   their order and fill across.
+   =========================================================================== */
+.choice.stacked {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  row-gap: 1px;
+}
+.choice.stacked .box  { grid-row: 1 / span 2; }
+.choice.stacked .text { grid-column: 2; white-space: nowrap; }
+.choice.stacked .price{ grid-column: 2; }
+
+/* a wheel is a third of a phone, not the whole of it */
+.wheelcol { max-width: 132px; margin: 0 auto; }
+.inlinegrid { justify-content: center; }
+#ctl-doughThickness.inlinecell, #ctl-quantity.inlinecell { max-width: 132px; }
+.inlinegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 300px; margin: 0 auto; }
+
+@media (min-width: 99999px) {
+  #app { max-width: none; padding-bottom: 28px; }
+  #sections {
+    display: grid;
+    /* 300, not 330: four of these have to fit beside a 372px rail on a 1920
+       screen, which is the shape the desktop application has. */
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 10px;
+    margin: 10px;
+    /* STRETCH, not start. A row is as tall as its tallest panel, so with the
+       panels left at their natural heights the shorter ones ended early and left
+       a hole underneath, and the next row began below the tallest -- which is
+       what read as every section being misaligned. Now the panels in a row share
+       the row's height, so every bottom edge lines up. */
+    align-items: stretch;
+  }
+  #sections section { display: flex; flex-direction: column; }
+  #sections section { margin: 0; }
+  #sections::after { display: none; }
+  #bar { position: sticky; bottom: auto; }
+}
+
+@media (min-width: 99999px) {
+  #app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    align-items: start;
+    gap: 0;
+  }
+  #sections { grid-column: 1; }
+  #bar {
+    grid-column: 2;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+  #bar > div {
+    max-width: none;
+    height: auto;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    box-shadow: none;
+    padding: 12px 12px 16px;
+  }
+}
+
+/* ===========================================================================
+   Full width: the desktop application's own layout.
+
+   Four independent columns, each stacking its panels. The panels are NOT sized
+   to a shared row, so a short one leaves no slack -- which is exactly how the
+   desktop behaves, and it is why its columns read as tidy.
+   =========================================================================== */
+.grid4 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  align-items: start !important;
+  margin: 10px !important;
+}
+.gcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.gcol > section { margin: 0 !important; }
+
+@media (min-width: 99999px) {
+  /* the receipt is always open here, and has no handle to close it */
+  .grabber, .totalrow .handle { display: none !important; }
+  #railSections { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  #railSections > section { margin: 0; }
+}
+
+/* Below the desktop width the rail panels are back in the normal flow */
+@media (max-width: 1119.98px) {
+  #railSections { display: none; }
+}
+
+/* two short wheels on one line */
+.inlinegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 288px; margin: 0 auto; }
+#ctl-doughThickness, #ctl-quantity { max-width: 138px; }
+#ctl-doughThickness .wheel, #ctl-quantity .wheel { height: 84px; }
+#ctl-doughThickness .wheelcol, #ctl-quantity .wheelcol { max-width: 138px; }

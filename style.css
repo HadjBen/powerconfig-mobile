@@ -637,3 +637,38 @@ input:disabled, select:disabled { background: var(--line-soft); color: var(--dis
 #ctl-doughThickness, #ctl-quantity { max-width: 138px; }
 #ctl-doughThickness .wheel, #ctl-quantity .wheel { height: 84px; }
 #ctl-doughThickness .wheelcol, #ctl-quantity .wheelcol { max-width: 138px; }
+
+/* ===========================================================================
+   It scrolls like a phone.
+   On a handset you swipe the page; the one gesture a phone does not have is the
+   mouse wheel. The element that actually scrolls here is the DOCUMENT -- html is
+   the scrollingElement, the header is position:sticky and #bar is position:fixed
+   on top of it -- so this is where the phone's scroll affordances live.
+   The scrollbar is hidden (a phone has none) while the page stays scrollable,
+   and app.js makes the document itself draggable to any pointer.
+   =========================================================================== */
+html {
+  scrollbar-width: none;            /* Firefox: no scrollbar, still scrolls */
+  -ms-overflow-style: none;         /* legacy Edge / IE */
+  overscroll-behavior-y: contain;   /* no rubber-band of the whole window */
+  touch-action: pan-y;              /* a finger still pans; a mouse drag is ours */
+}
+html::-webkit-scrollbar { width: 0; height: 0; display: none; }
+body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* While a drag is in flight: a grabbing cursor and no text selection, so a
+   mouse drag moves the page instead of painting it blue. Text in a field and
+   the order receipt are handed selection back -- they were selectable before
+   this change and they stay selectable now. */
+html.dragging, html.dragging * { cursor: grabbing !important; }
+html.dragging { user-select: none; -webkit-user-select: none; }
+html.dragging input, html.dragging textarea, html.dragging select,
+html.dragging #receipt, html.dragging #toppicks, html.dragging #suggest {
+  user-select: text; -webkit-user-select: text;
+}
+
+/* Press feedback, so a tap reads as a press on a handset. The grey tap flash
+   is already off site-wide (the `*` rule at the top); these make the press
+   itself visible without touching any layout. */
+button:active { filter: brightness(0.96); }
+#place:active:not(:disabled) { background: var(--accent-dark); }

@@ -1509,6 +1509,139 @@
   }
 
   // -------------------------------------------------------------------------
+  //  drag-to-scroll
+  // -------------------------------------------------------------------------
+  // The page is a phone page, and the one gesture a phone does not have is the
+  // mouse wheel. This makes the DOCUMENT itself draggable with any pointer:
+  // press, move past a small threshold, and the page follows the pointer; let
+  // go while moving and it flings on.
+  //
+  // Why the document and not a fixed-height scroll container: the page already
+  // scrolls the document -- html is the scrollingElement, #bar is
+  // position:fixed and the header position:sticky, all of which depend on that,
+  // and render() preserves the scroll position with window.scrollTo. A scroll
+  // container would mean rebuilding all of that, so the smaller change is kept:
+  // the pinned TOTAL / PLACE ORDER bar keeps working exactly as it does now.
+  //
+  // It is scoped so it can never fight a control: a press that starts on a
+  // wheel, a dial, a radio/checkbox label, a text field, a button, a link, the
+  // quantity stepper or the pinned receipt is left entirely alone, so a drag on
+  // a wheel turns the wheel and a tap still selects.
+  function enableDragScroll() {
+    const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // A press that starts on any of these must NOT become a page drag: a wheel
+    // or dial turns, a label toggles its input, a field takes focus, a button
+    // or link fires. closest() covers a press on any descendant of one.
+    const NO_DRAG = [
+      "input", "button", "select", "textarea", "label", "a",
+      "[role=slider]", "[role=spinbutton]", "[role=switch]",
+      "[role=checkbox]", "[role=radio]", "[role=tab]", "[role=option]",
+      ".wheel", ".dial", ".grabber", ".qty", "#bar", "#done", "#toppicks",
+      "#suggest"
+    ].join(",");
+
+    const THRESHOLD = 8;      // px of travel before a press becomes a drag
+    const FRICTION  = 0.95;   // velocity kept per 60fps frame, for the fling
+    const MIN_FLING = 0.05;   // px/ms below which the fling has settled
+
+    let id = null, active = false, dragged = false;
+    let startY = 0, startScroll = 0;
+    let lastY = 0, lastT = 0, vel = 0, raf = 0;
+
+    const scroller = () => document.scrollingElement || document.documentElement;
+
+    function stopFling() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+
+    // Momentum: keep moving at the release velocity, decaying per frame. The
+    // pointer moved up, the page scrolls down, so the sign is inverted. Skipped
+    // when the user asked for reduced motion -- the drag still works, it just
+    // stops dead on release.
+    function fling(v) {
+      let last = performance.now();
+      const step = now => {
+        const dt = Math.min(48, now - last);
+        last = now;
+        if (Math.abs(v) < MIN_FLING) { raf = 0; return; }
+        scroller().scrollTop -= v * dt;
+        v *= Math.pow(FRICTION, dt / (1000 / 60));
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+
+    // A real drag still ends with a click at the release point. Swallow exactly
+    // one, so a flick that finishes over a radio does not choose it -- a plain
+    // tap (below threshold) never gets here and keeps its click.
+    function swallowClick() {
+      const kill = ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        document.removeEventListener("click", kill, true);
+      };
+      document.addEventListener("click", kill, true);
+      setTimeout(() => document.removeEventListener("click", kill, true), 350);
+    }
+
+    function onDown(ev) {
+      stopFling();                                     // a new press ends a fling
+      if (!ev.isPrimary) return;
+      if (ev.button !== undefined && ev.button !== 0) return;   // primary only
+      if (ev.target && ev.target.closest && ev.target.closest(NO_DRAG)) return;
+      id = ev.pointerId;
+      active = true; dragged = false;
+      startY = lastY = ev.clientY;
+      startScroll = scroller().scrollTop;
+      lastT = ev.timeStamp || performance.now();
+      vel = 0;
+      // Stop the press from starting a text selection, so a mouse drag moves
+      // the page instead of painting it. Excluded controls never reach here, so
+      // their focus and caret are untouched.
+      ev.preventDefault();
+    }
+
+    function onMove(ev) {
+      if (!active || ev.pointerId !== id) return;
+      const dy = ev.clientY - startY;
+      if (!dragged) {
+        if (Math.abs(dy) < THRESHOLD) return;          // a wobble, not a drag
+        dragged = true;
+        document.documentElement.classList.add("dragging");
+      }
+      scroller().scrollTop = startScroll - dy;
+      const t = ev.timeStamp || performance.now();
+      const dt = t - lastT;
+      if (dt > 0) vel = (ev.clientY - lastY) / dt;     // px per ms, down = +
+      lastY = ev.clientY; lastT = t;
+    }
+
+    function onUp(ev) {
+      if (!active || ev.pointerId !== id) return;
+      const wasDragged = dragged, v = vel;
+      active = false; dragged = false; id = null;
+      document.documentElement.classList.remove("dragging");
+      if (!wasDragged) return;                         // a tap is left alone
+      swallowClick();
+      if (!REDUCE.matches && Math.abs(v) > MIN_FLING) fling(v);
+    }
+
+    function onCancel(ev) {
+      if (ev.pointerId !== id) return;
+      active = false; dragged = false; id = null;
+      document.documentElement.classList.remove("dragging");
+    }
+
+    // A touch that the browser decides to pan (touch-action: pan-y) is taken
+    // over by the OS and arrives here as pointercancel, which stands this down.
+    document.addEventListener("pointerdown", onDown, { passive: false });
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+    document.addEventListener("pointercancel", onCancel);
+  }
+
+  // -------------------------------------------------------------------------
   //  start
   // -------------------------------------------------------------------------
   function seedDefaults() {
@@ -1549,6 +1682,10 @@
     document.getElementById("doneClose").addEventListener("click", () => {
       document.getElementById("done").classList.remove("on");
     });
+
+    // Swipe the page, the way a handset does -- the wheel is the one gesture a
+    // phone does not have.
+    enableDragScroll();
 
     render();
   }

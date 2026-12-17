@@ -10,3 +10,8 @@ full-screen version of this prototype is the desktop Qt application. Append `?wi
 to the URL to see the desktop-width layout.
 
 Desktop app: `PowerConfig.exe` (Qt 6 / C++, Windows, no installation required).
+
+## Presentation video
+
+Group 7's final presentation, covering all five prototypes:
+https://youtu.be/i6xb8MDWQ_Y
